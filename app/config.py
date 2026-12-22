@@ -7,7 +7,7 @@ load_dotenv()
 
 embed_model="sentence-transformers/all-MiniLM-L6-v2"
 
-GROQ_MODEL="llama-3.3-70b-versatile"
+GROQ_MODEL="openai/gpt-oss-120B"
 
 CHUNK_SIZE=500
 CHUNK_OVERLAP=50

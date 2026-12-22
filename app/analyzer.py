@@ -1,4 +1,6 @@
 from langchain_core.prompts import PromptTemplate
+import json
+from app.schemas import Resume
 
 PROMPT = PromptTemplate(
     template="""
@@ -31,9 +33,25 @@ def analyze_chunks(chunks, job_role, llm):
     for chunk in chunks:
         prompt = PROMPT.format(job_role=job_role, resume_text=chunk)
         try:
-            res = llm.invoke(prompt)
+            response = llm.invoke(prompt)
+            content = response.content
+
+            if isinstance(content, list):
+                content = "".join(
+                    block.get("text", "") if isinstance(block, dict) else str(block)
+                    for block in content
+                )
+
+            content = content.strip()
+            if content.startswith("```"):
+                content = content.split("```", 2)[1]
+                if content.startswith("json"):
+                    content = content[4:]
+
+            res = Resume.model_validate_json(content)
             results.append(res)
         except Exception as e:
-            print(f"Chunk failed: {e}")
+            message = str(e).encode("ascii", "backslashreplace").decode("ascii")
+            print(f"Chunk failed: {message}")
 
     return results
